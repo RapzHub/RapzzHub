@@ -1,0 +1,403 @@
+--[[
+    ⭐ RAPZHUB ⭐
+    Script Kustom by Rapz
+    Fitur: ESP, Noclip, Auto Parry, Speed, Draggable GUI
+]]
+
+repeat wait() until game:IsLoaded()
+
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+local root = character:WaitForChild("HumanoidRootPart")
+
+-- ===== GUI =====
+local gui = Instance.new("ScreenGui")
+gui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 260, 0, 380)
+frame.Position = UDim2.new(0.5, -130, 0.5, -190)
+frame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+frame.BackgroundTransparency = 0.1
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- ===== TOMBOL MINIMIZE (BINTANG) =====
+local btnMinimize = Instance.new("TextButton")
+btnMinimize.Size = UDim2.new(0, 28, 0, 28)
+btnMinimize.Position = UDim2.new(1, -33, 0, 2)
+btnMinimize.BackgroundTransparency = 1
+btnMinimize.Text = "⭐"
+btnMinimize.TextColor3 = Color3.fromRGB(255, 215, 0)
+btnMinimize.Font = Enum.Font.GothamBold
+btnMinimize.TextSize = 16
+btnMinimize.BorderSizePixel = 0
+btnMinimize.Parent = frame
+
+local minimized = false
+local originalSize = frame.Size
+local originalPos = frame.Position
+
+btnMinimize.MouseButton1Click:Connect(function()
+    minimized = not minimized
+    if minimized then
+        frame.Size = UDim2.new(0, 60, 0, 32)
+        frame.Position = UDim2.new(1, -70, 0, 10)
+        btnMinimize.Text = "⭐"
+        for _, child in pairs(frame:GetChildren()) do
+            if child ~= btnMinimize and child ~= title then
+                child.Visible = false
+            end
+        end
+        title.Text = "⭐"
+        title.TextSize = 16
+    else
+        frame.Size = originalSize
+        frame.Position = originalPos
+        btnMinimize.Text = "⭐"
+        for _, child in pairs(frame:GetChildren()) do
+            if child ~= btnMinimize and child ~= title then
+                child.Visible = true
+            end
+        end
+        title.Text = "⭐ RAPZHUB ⭐"
+        title.TextSize = 20
+    end
+end)
+
+-- Judul ⭐ RAPZHUB ⭐ (tanpa hitam)
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -35, 0, 32)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.BackgroundTransparency = 1
+title.Text = "⭐ RAPZHUB ⭐"
+title.TextColor3 = Color3.fromRGB(255, 215, 0)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 20
+title.Parent = frame
+
+-- Tombol ESP
+local btnEsp = Instance.new("TextButton")
+btnEsp.Size = UDim2.new(0.9, 0, 0, 36)
+btnEsp.Position = UDim2.new(0.05, 0, 0.15, 0)
+btnEsp.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+btnEsp.BorderColor3 = Color3.fromRGB(255, 215, 0)
+btnEsp.BorderSizePixel = 2
+btnEsp.Text = "👁️ ESP ON"
+btnEsp.TextColor3 = Color3.fromRGB(255, 255, 255)
+btnEsp.Font = Enum.Font.GothamBold
+btnEsp.TextSize = 14
+btnEsp.Parent = frame
+
+-- Tombol Noclip
+local btnNoclip = Instance.new("TextButton")
+btnNoclip.Size = UDim2.new(0.9, 0, 0, 36)
+btnNoclip.Position = UDim2.new(0.05, 0, 0.33, 0)
+btnNoclip.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+btnNoclip.BorderColor3 = Color3.fromRGB(255, 215, 0)
+btnNoclip.BorderSizePixel = 2
+btnNoclip.Text = "🌀 NOCLIP OFF"
+btnNoclip.TextColor3 = Color3.fromRGB(255, 255, 255)
+btnNoclip.Font = Enum.Font.GothamBold
+btnNoclip.TextSize = 14
+btnNoclip.Parent = frame
+
+-- Tombol Speed
+local btnSpeed = Instance.new("TextButton")
+btnSpeed.Size = UDim2.new(0.9, 0, 0, 36)
+btnSpeed.Position = UDim2.new(0.05, 0, 0.51, 0)
+btnSpeed.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+btnSpeed.BorderColor3 = Color3.fromRGB(255, 215, 0)
+btnSpeed.BorderSizePixel = 2
+btnSpeed.Text = "⚡ SPEED 50"
+btnSpeed.TextColor3 = Color3.fromRGB(255, 255, 255)
+btnSpeed.Font = Enum.Font.GothamBold
+btnSpeed.TextSize = 14
+btnSpeed.Parent = frame
+
+-- Tombol Auto Parry
+local btnParry = Instance.new("TextButton")
+btnParry.Size = UDim2.new(0.9, 0, 0, 36)
+btnParry.Position = UDim2.new(0.05, 0, 0.69, 0)
+btnParry.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+btnParry.BorderColor3 = Color3.fromRGB(255, 215, 0)
+btnParry.BorderSizePixel = 2
+btnParry.Text = "🛡️ AUTO PARRY OFF"
+btnParry.TextColor3 = Color3.fromRGB(255, 255, 255)
+btnParry.Font = Enum.Font.GothamBold
+btnParry.TextSize = 14
+btnParry.Parent = frame
+
+-- Status
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(0.9, 0, 0, 22)
+status.Position = UDim2.new(0.05, 0, 0.88, 0)
+status.BackgroundColor3 = Color3.fromRGB(255, 215, 0)
+status.Text = "⭐ READY"
+status.TextColor3 = Color3.fromRGB(0, 0, 0)
+status.Font = Enum.Font.GothamBold
+status.TextSize = 12
+status.Parent = frame
+
+-- ===== NOTIF =====
+local function notify(text)
+    game:GetService("StarterGui"):SetCore("SendNotification", {
+        Title = "⭐ RapzHub",
+        Text = text,
+        Duration = 2
+    })
+end
+
+-- ===== DETEKSI KILLER AKURAT =====
+local function isKiller(p)
+    if p.Team then
+        local teamName = p.Team.Name
+        if teamName == "Killer" or teamName == "Impostor" or teamName == "Hunter" or teamName == "Murderer" then
+            return true
+        end
+    end
+    local role = p:GetAttribute("Role") or p:GetAttribute("Team") or p:GetAttribute("Type")
+    if role then
+        if role == "Killer" or role == "Impostor" or role == "Hunter" or role == "Murderer" then
+            return true
+        end
+    end
+    local char = p.Character
+    if char then
+        if char:FindFirstChild("Mask") or char:FindFirstChild("Knife") or char:FindFirstChild("Weapon") or char:FindFirstChild("Sword") then
+            return true
+        end
+        if char:FindFirstChild("Humanoid") and char.Humanoid:GetAttribute("Role") == "Killer" then
+            return true
+        end
+    end
+    return false
+end
+
+-- ===== FITUR ESP =====
+local espEnabled = false
+local espObjects = {}
+
+local function createESP(char, killer)
+    if not char or not char:FindFirstChild("HumanoidRootPart") then return end
+    if espObjects[char] then return end
+    
+    local highlight = Instance.new("Highlight")
+    highlight.Parent = char
+    if killer then
+        highlight.FillColor = Color3.fromRGB(255, 0, 0)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    else
+        highlight.FillColor = Color3.fromRGB(0, 255, 0)
+        highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    end
+    highlight.FillTransparency = 0.4
+    espObjects[char] = highlight
+end
+
+local function removeESP(char)
+    if espObjects[char] then
+        espObjects[char]:Destroy()
+        espObjects[char] = nil
+    end
+end
+
+local function toggleESP()
+    espEnabled = not espEnabled
+    if espEnabled then
+        for _, p in pairs(game.Players:GetPlayers()) do
+            if p ~= player then
+                p.CharacterAdded:Connect(function(c)
+                    c:WaitForChild("HumanoidRootPart")
+                    createESP(c, isKiller(p))
+                end)
+                if p.Character then
+                    createESP(p.Character, isKiller(p))
+                end
+            end
+        end
+        btnEsp.Text = "👁️ ESP ON"
+        status.Text = "⭐ ESP AKTIF"
+        notify("ESP AKTIF")
+    else
+        for _, p in pairs(game.Players:GetPlayers()) do
+            if p ~= player and p.Character then
+                removeESP(p.Character)
+            end
+        end
+        btnEsp.Text = "👁️ ESP OFF"
+        status.Text = "⭐ ESP NONAKTIF"
+        notify("ESP NONAKTIF")
+    end
+end
+
+btnEsp.MouseButton1Click:Connect(toggleESP)
+
+-- ===== FITUR NOCLIP =====
+local noclipEnabled = false
+local noclipConnection = nil
+
+local function toggleNoclip()
+    noclipEnabled = not noclipEnabled
+    if noclipEnabled then
+        if noclipConnection then noclipConnection:Disconnect() end
+        noclipConnection = game:GetService("RunService").Stepped:Connect(function()
+            if character and character:FindFirstChild("HumanoidRootPart") then
+                character.HumanoidRootPart.CanCollide = false
+                for _, part in pairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+        btnNoclip.Text = "🌀 NOCLIP ON"
+        status.Text = "🌀 NOCLIP AKTIF"
+        notify("NOCLIP AKTIF")
+    else
+        if noclipConnection then
+            noclipConnection:Disconnect()
+            noclipConnection = nil
+        end
+        if character then
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA("BasePart") then
+                    part.CanCollide = true
+                end
+            end
+        end
+        btnNoclip.Text = "🌀 NOCLIP OFF"
+        status.Text = "🌀 NOCLIP NONAKTIF"
+        notify("NOCLIP NONAKTIF")
+    end
+end
+
+btnNoclip.MouseButton1Click:Connect(toggleNoclip)
+
+-- ===== FITUR SPEED =====
+local speedEnabled = false
+local originalSpeed = 16
+
+local function toggleSpeed()
+    speedEnabled = not speedEnabled
+    if speedEnabled then
+        humanoid.WalkSpeed = 50
+        btnSpeed.Text = "⚡ SPEED 50"
+        status.Text = "⚡ SPEED AKTIF"
+        notify("SPEED 50")
+    else
+        humanoid.WalkSpeed = originalSpeed
+        btnSpeed.Text = "⚡ SPEED 16"
+        status.Text = "⚡ SPEED NORMAL"
+        notify("SPEED NORMAL")
+    end
+end
+
+btnSpeed.MouseButton1Click:Connect(toggleSpeed)
+
+-- ===== FITUR AUTO PARRY =====
+local parryEnabled = false
+local parryCooldown = false
+
+local function performParry()
+    if parryCooldown then return end
+    parryCooldown = true
+    
+    local mouse = player:GetMouse()
+    if mouse then
+        game:GetService("VirtualInputManager"):SendKeyEvent(true, "Q", false, nil)
+        wait(0.05)
+        game:GetService("VirtualInputManager"):SendKeyEvent(false, "Q", false, nil)
+    end
+    
+    local parryScript = character:FindFirstChild("Parry") or character:FindFirstChild("Combat")
+    if parryScript then
+        pcall(function()
+            parryScript:Invoke()
+        end)
+    end
+    
+    wait(0.2)
+    parryCooldown = false
+end
+
+local function toggleParry()
+    parryEnabled = not parryEnabled
+    if parryEnabled then
+        btnParry.Text = "🛡️ AUTO PARRY ON"
+        status.Text = "🛡️ AUTO PARRY AKTIF"
+        notify("AUTO PARRY AKTIF")
+    else
+        btnParry.Text = "🛡️ AUTO PARRY OFF"
+        status.Text = "🛡️ AUTO PARRY NONAKTIF"
+        notify("AUTO PARRY NONAKTIF")
+    end
+end
+
+btnParry.MouseButton1Click:Connect(toggleParry)
+
+game:GetService("RunService").Heartbeat:Connect(function()
+    if not parryEnabled then return end
+    
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= player and p.Character then
+            local char = p.Character
+            local dist = (root.Position - char.HumanoidRootPart.Position).Magnitude
+            if dist < 15 then
+                local animator = char:FindFirstChildOfClass("Animator")
+                if animator then
+                    local animTrack = animator:FindFirstChild("Attack") or animator:FindFirstChild("Swing")
+                    if animTrack and animTrack.IsPlaying then
+                        performParry()
+                        status.Text = "🛡️ PARRY!"
+                    end
+                end
+                local attackObj = char:FindFirstChild("AttackHitbox") or char:FindFirstChild("WeaponHitbox")
+                if attackObj then
+                    performParry()
+                    status.Text = "🛡️ PARRY!"
+                end
+            end
+        end
+    end
+end)
+
+-- ===== KILLER DETECT =====
+local function detectKiller()
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p ~= player and p.Character and p.Character:FindFirstChild("HumanoidRootPart") then
+            local char = p.Character
+            local dist = (root.Position - char.HumanoidRootPart.Position).Magnitude
+            if dist < 25 and isKiller(p) then
+                local hl = char:FindFirstChildOfClass("Highlight")
+                if hl then
+                    hl.FillColor = Color3.fromRGB(255, 0, 0)
+                    hl.OutlineColor = Color3.fromRGB(255, 255, 0)
+                end
+                status.Text = "⚠️ KILLER DEKAT! " .. p.Name
+            end
+        end
+    end
+end
+
+game:GetService("RunService").Heartbeat:Connect(detectKiller)
+
+-- ===== CLEANUP =====
+player.CharacterAdded:Connect(function(c)
+    character = c
+    humanoid = c:WaitForChild("Humanoid")
+    root = c:WaitForChild("HumanoidRootPart")
+    wait(0.5)
+    if espEnabled then
+        createESP(c, false)
+    end
+    if noclipEnabled then
+        toggleNoclip()
+        toggleNoclip()
+    end
+end)
+
+notify("⭐ RapzHub Loaded")
